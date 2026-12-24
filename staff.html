@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#080407">
+<title>Mahi AI — Staff Console</title>
+<style>
+  :root{
+    --bg:#080407; --card:rgba(26,10,16,.84); --card2:#12070b; --line:#4d1a29; --txt:#ffe9ef; --mut:#b5808e;
+    --neon:#ff3d64; --neon2:#ffc2cf; --neonbg:rgba(255,61,100,.10);
+    --grad:linear-gradient(135deg,#ff4d6d 0%,#c4123f 100%);
+    --ok:#3df2b0; --okbg:rgba(61,242,176,.12); --bad:#ff5d7a; --badbg:rgba(255,93,122,.12);
+    --warn:#ffc65a; --warnbg:rgba(255,198,90,.12);
+    --glow:0 0 14px rgba(255,61,100,.38); --shadow:0 8px 30px rgba(0,0,0,.4); --r:14px;
+    --mono:ui-monospace,"SFMono-Regular",Consolas,"Liberation Mono",Menlo,monospace;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;min-height:100%;max-width:100%;overflow-x:hidden}
+  body{background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:15px;line-height:1.45;
+    background-image:radial-gradient(900px 500px at 15% -10%,rgba(255,61,100,.14),transparent 60%),radial-gradient(800px 500px at 100% 100%,rgba(196,18,63,.10),transparent 55%),
+      linear-gradient(rgba(255,61,100,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(255,61,100,.045) 1px,transparent 1px);
+    background-size:auto,auto,36px 36px,36px 36px;background-attachment:fixed}
+  body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:100;background:repeating-linear-gradient(0deg,rgba(0,0,0,.13) 0 1px,transparent 1px 3px)}
+  h1,h2,h3,p{margin:0}
+  button,input,select{font:inherit;color:inherit}
+  svg{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+  ::selection{background:var(--neon);color:#16040a}
+
+  /* LOGIN */
+  #login{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:22px;position:relative;overflow:hidden}
+  #login::before{content:"";position:absolute;width:520px;height:520px;border-radius:50%;background:radial-gradient(circle,rgba(255,61,100,.22),transparent 65%);top:50%;left:50%;transform:translate(-50%,-50%);animation:breathe 5s ease-in-out infinite}
+  @keyframes breathe{50%{transform:translate(-50%,-50%) scale(1.15);opacity:.7}}
+  .lbox{position:relative;z-index:1;width:100%;max-width:410px;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:34px 26px 24px;box-shadow:var(--shadow),var(--glow);backdrop-filter:blur(8px)}
+  .lbox::before,.lbox::after{content:"";position:absolute;width:22px;height:22px;border:2px solid var(--neon);opacity:.9}
+  .lbox::before{top:-1px;left:-1px;border-right:none;border-bottom:none;border-top-left-radius:18px}
+  .lbox::after{bottom:-1px;right:-1px;border-left:none;border-top:none;border-bottom-right-radius:18px}
+  .logo{width:60px;height:60px;border-radius:16px;border:1.5px solid var(--neon);background:var(--neonbg);display:grid;place-items:center;color:var(--neon);margin:0 auto 14px;box-shadow:var(--glow)}
+  .logo svg{width:30px;height:30px;stroke-width:1.6}
+  .badge{display:flex;align-items:center;justify-content:center;gap:7px;font:600 11px var(--mono);letter-spacing:2px;color:var(--ok);margin-bottom:10px;text-transform:uppercase}
+  .badge i{width:7px;height:7px;border-radius:50%;background:var(--ok);box-shadow:0 0 10px var(--ok);animation:pulse 1.4s infinite}
+  .lbox h1{text-align:center;font:700 24px var(--mono);letter-spacing:3px;color:var(--neon2);text-shadow:var(--glow);text-transform:uppercase}
+  .lbox .sub{text-align:center;color:var(--mut);margin:6px 0 22px;font:12px var(--mono);letter-spacing:1px}
+  .field{position:relative}
+  .field svg.ic{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--neon);opacity:.8;pointer-events:none}
+  .field input{padding-left:42px}
+  .eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);background:none;border:none;color:var(--mut);padding:8px;cursor:pointer}
+  .eye:hover{color:var(--neon)}
+  .lbl{display:block;font:600 11px var(--mono);letter-spacing:1.5px;text-transform:uppercase;color:var(--mut);margin:14px 0 6px}
+  input,select{width:100%;background:rgba(10,4,7,.85);border:1px solid var(--line);border-radius:10px;padding:12px 13px;outline:none;transition:.15s;color:var(--txt)}
+  input::placeholder{color:#7a4a58}
+  input:focus,select:focus{border-color:var(--neon);box-shadow:var(--glow)}
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:1px solid var(--line);background:rgba(255,61,100,.05);color:var(--neon2);padding:10px 15px;border-radius:10px;font:600 13px var(--mono);letter-spacing:.8px;text-transform:uppercase;cursor:pointer;transition:.15s;white-space:nowrap}
+  .btn:hover{border-color:var(--neon);background:var(--neonbg);box-shadow:var(--glow)}
+  .btn:disabled{opacity:.6;cursor:wait}
+  .btn.primary{background:var(--grad);border:none;color:#fff;box-shadow:var(--glow)}
+  .btn.primary:hover{filter:brightness(1.08);background:var(--grad)}
+  .btn.block{width:100%;padding:13px;font-size:14px;margin-top:20px}
+  .btn.ok{color:var(--ok);border-color:rgba(61,242,176,.45)}.btn.ok:hover{background:var(--ok);color:#03160f;border-color:var(--ok)}
+  .btn.sm{padding:8px 11px;font-size:12px}
+  .btn.full{width:100%;margin-top:14px;padding:13px}
+  .spin{width:16px;height:16px;border:2.5px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:sp .7s linear infinite;display:none}
+  .loading .spin{display:inline-block}
+  @keyframes sp{to{transform:rotate(360deg)}}
+  .lerr{color:var(--bad);font:12px var(--mono);min-height:20px;margin-top:12px;text-align:center;line-height:1.5}
+  .lfoot{text-align:center;color:#7a4a58;font:11px var(--mono);letter-spacing:1px;margin-top:14px}
+
+  /* APP */
+  #app{display:none}
+  header.bar{position:sticky;top:0;z-index:20;background:rgba(8,4,7,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding:12px 16px;padding-top:max(12px,env(safe-area-inset-top))}
+  .bar-in{max-width:1080px;margin:0 auto;display:flex;align-items:center;gap:12px}
+  .bar .logo{width:38px;height:38px;border-radius:10px;margin:0;box-shadow:none}
+  .bar .logo svg{width:20px;height:20px}
+  .bar h2{font:700 15px var(--mono);letter-spacing:2px;color:var(--neon2);text-transform:uppercase}
+  .bar small{display:block;color:var(--ok);font:11px var(--mono);letter-spacing:1px}
+  .bar .sp{flex:1}
+  .chipmail{background:var(--neonbg);border:1px solid var(--line);padding:6px 11px;border-radius:999px;font:12px var(--mono);color:var(--neon2);max-width:210px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  main{max-width:1080px;margin:0 auto;padding:16px 14px 60px}
+  .alert{display:none;background:var(--badbg);color:#ffc2cc;border:1px solid rgba(255,93,122,.45);border-radius:12px;padding:13px 15px;margin-bottom:14px;font-size:14px;line-height:1.5}
+  .alert.show{display:block}
+  .alert b{display:block;margin-bottom:3px;color:var(--bad);font-family:var(--mono)}
+  .stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:16px}
+  .stat{position:relative;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;box-shadow:var(--shadow)}
+  .stat::before{content:"";position:absolute;left:12px;right:12px;top:-1px;height:2px;background:linear-gradient(90deg,transparent,var(--neon),transparent)}
+  .stat small{color:var(--mut);font:600 11px var(--mono);letter-spacing:1.5px;text-transform:uppercase}
+  .stat b{display:block;font:700 28px var(--mono);margin-top:2px;color:var(--neon2);text-shadow:var(--glow)}
+  .tabs{display:flex;gap:6px;background:rgba(10,4,7,.8);border:1px solid var(--line);padding:5px;border-radius:12px;margin-bottom:16px}
+  .tab{flex:1;border:none;background:transparent;padding:10px 6px;border-radius:9px;font:600 12px var(--mono);letter-spacing:1px;text-transform:uppercase;color:var(--mut);cursor:pointer;display:flex;gap:7px;align-items:center;justify-content:center}
+  .tab.on{background:var(--neonbg);color:var(--neon2);box-shadow:inset 0 0 0 1px var(--neon),var(--glow)}
+  .card{position:relative;background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px;margin-bottom:16px;box-shadow:var(--shadow);backdrop-filter:blur(6px)}
+  .card::before{content:"";position:absolute;left:14px;right:14px;top:-1px;height:2px;background:linear-gradient(90deg,transparent,var(--neon),transparent);opacity:.8}
+  .card h3{font:700 14px var(--mono);letter-spacing:2px;text-transform:uppercase;color:var(--neon2);margin-bottom:4px}
+  .card .desc{color:var(--mut);font-size:13px;margin-bottom:14px}
+  .toolbar{display:flex;justify-content:flex-end;margin-top:12px}
+  .grp{font:700 11px var(--mono);color:var(--mut);letter-spacing:2px;margin:14px 0 8px;text-transform:uppercase}
+  .grp::before{content:"// ";color:var(--neon)}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{border:1px solid var(--line);background:rgba(10,4,7,.8);color:var(--txt);padding:9px 14px;border-radius:999px;font:600 13px var(--mono);cursor:pointer;transition:.15s}
+  .chip:hover{border-color:var(--neon)}
+  .chip.on{background:var(--grad);border-color:transparent;color:#fff;box-shadow:var(--glow)}
+  .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+  .result{display:none;margin-top:16px;border:1px dashed var(--neon);background:rgba(255,61,100,.05);border-radius:12px;padding:14px}
+  .result.show{display:block}
+  .result .head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px;font:700 13px var(--mono);color:var(--ok);flex-wrap:wrap}
+  .kline{display:flex;align-items:center;justify-content:space-between;gap:8px;background:rgba(10,4,7,.85);border:1px solid var(--line);border-radius:10px;padding:9px 12px;margin-top:6px}
+  .kline code{font:700 15px var(--mono);letter-spacing:1.5px;color:var(--ok);text-shadow:0 0 10px rgba(61,242,176,.4);word-break:break-all}
+  .tblw{overflow-x:auto;border:1px solid var(--line);border-radius:12px}
+  table{width:100%;border-collapse:collapse;min-width:560px}
+  th{background:rgba(255,61,100,.06);color:var(--mut);font:700 11px var(--mono);letter-spacing:1.5px;text-transform:uppercase;text-align:left;padding:11px 12px;border-bottom:1px solid var(--line)}
+  td{padding:12px;border-bottom:1px solid rgba(77,26,41,.7);vertical-align:middle;font-size:14px}
+  tr:last-child td{border-bottom:none}
+  tr:hover td{background:rgba(255,61,100,.04)}
+  .mono{font:600 13px var(--mono);letter-spacing:.5px;color:var(--neon2);word-break:break-all}
+  .sub{display:block;color:var(--mut);font-size:12px;margin-top:2px}
+  .pill{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;font:700 11px var(--mono);letter-spacing:1px;border:1px solid transparent}
+  .p-ok{background:var(--okbg);color:var(--ok);border-color:rgba(61,242,176,.4)}
+  .p-bad{background:var(--badbg);color:var(--bad);border-color:rgba(255,93,122,.4)}
+  .p-off{background:rgba(181,128,142,.1);color:var(--mut);border-color:rgba(181,128,142,.3)}
+  .dotc{width:7px;height:7px;border-radius:50%;background:currentColor}
+  .p-ok .dotc{animation:pulse 1.5s infinite;box-shadow:0 0 8px currentColor}
+  @keyframes pulse{50%{opacity:.35}}
+  .empty{text-align:center;color:var(--mut);padding:30px 12px}
+  .empty.err{color:var(--bad);font:13px var(--mono);line-height:1.6}
+  .hint{color:var(--mut);font-size:12.5px;margin-top:10px}
+  .toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(30px);background:#12070b;border:1px solid var(--neon);color:var(--neon2);font:13px var(--mono);padding:11px 18px;border-radius:10px;opacity:0;pointer-events:none;transition:.25s;z-index:120;box-shadow:var(--glow);max-width:92vw;text-align:center}
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  @media(max-width:560px){.chipmail{display:none}.tab span{display:none}.stat b{font-size:22px}}
+</style>
+</head>
+<body>
+
+<svg style="display:none" aria-hidden="true">
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 4.5-3.2 8.3-8 9-4.8-.7-8-4.5-8-9V6l8-3z"/><path d="M9 12l2 2 4-4"/></symbol>
+  <symbol id="i-mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M3 8l9 6 9-6"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 018 0v3"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+  <symbol id="i-key" viewBox="0 0 24 24"><circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3M14 9l2 2"/></symbol>
+  <symbol id="i-ban" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M5.6 5.6l12.8 12.8"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M11 18h2"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M20 11a8 8 0 00-14.5-4M4 13a8 8 0 0014.5 4M4 4v4h4M20 20v-4h-4"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="11" height="11" rx="2.5"/><path d="M5 15V6a2 2 0 012-2h9"/></symbol>
+  <symbol id="i-out" viewBox="0 0 24 24"><path d="M15 4h3a2 2 0 012 2v12a2 2 0 01-2 2h-3M10 16l-4-4 4-4M6 12h10"/></symbol>
+</svg>
+
+<!-- ================= LOGIN ================= -->
+<div id="login">
+  <div class="lbox">
+    <div class="logo"><svg><use href="#i-shield"/></svg></div>
+    <div class="badge"><i></i>Secure Connection</div>
+    <h1>Mahi AI</h1>
+    <p class="sub">// STAFF ACCESS TERMINAL</p>
+    <label class="lbl">Staff Email</label>
+    <div class="field"><svg class="ic"><use href="#i-mail"/></svg>
+      <input id="em" type="email" autocomplete="username" placeholder="staff@email.com" inputmode="email"></div>
+    <label class="lbl">Password</label>
+    <div class="field"><svg class="ic"><use href="#i-lock"/></svg>
+      <input id="pw" type="password" autocomplete="current-password" placeholder="••••••••" onkeydown="if(event.key==='Enter')doLogin()">
+      <button class="eye" type="button" onclick="togglePw()" aria-label="Show password"><svg><use href="#i-eye"/></svg></button></div>
+    <button class="btn primary block" id="loginBtn" onclick="doLogin()" disabled><span class="spin"></span><span id="loginTxt">Loading…</span></button>
+    <p class="lerr" id="loginErr"></p>
+    <p class="lfoot">AUTHORIZED STAFF ONLY • ACCESS MONITORED</p>
+  </div>
+</div>
+
+<!-- ================= APP ================= -->
+<div id="app">
+  <header class="bar"><div class="bar-in">
+    <div class="logo"><svg><use href="#i-shield"/></svg></div>
+    <div><h2>Mahi AI</h2><small>● STAFF SESSION ACTIVE</small></div>
+    <div class="sp"></div>
+    <span class="chipmail" id="meMail"></span>
+    <button class="btn sm" onclick="logout()"><svg><use href="#i-out"/></svg>Logout</button>
+  </div></header>
+
+  <main>
+    <div class="alert" id="alertBox"></div>
+
+    <div class="stats">
+      <div class="stat"><small>Total Devices</small><b id="totalDevices">–</b></div>
+      <div class="stat"><small>Online Now</small><b id="onlineDevices" style="color:var(--ok)">–</b></div>
+      <div class="stat"><small>Total Licenses</small><b id="totalLicenses">–</b></div>
+      <div class="stat"><small>Banned Devices</small><b id="totalBans">–</b></div>
+    </div>
+
+    <div class="tabs">
+      <button class="tab on" data-t="gen" onclick="showTab('gen')"><svg><use href="#i-key"/></svg><span>Generate License</span></button>
+      <button class="tab" data-t="unban" onclick="showTab('unban')"><svg><use href="#i-ban"/></svg><span>Device Unban</span></button>
+      <button class="tab" data-t="dev" onclick="showTab('dev')"><svg><use href="#i-phone"/></svg><span>Devices</span></button>
+    </div>
+
+    <!-- GENERATE LICENSE -->
+    <section id="t-gen">
+      <div class="card">
+        <h3>Generate License Key</h3>
+        <p class="desc">Staff permission: sirf license generate. Timed key pehli activation par start hogi.</p>
+        <div class="grp">Plan</div>
+        <div class="chips" id="plans"></div>
+        <div class="row" style="margin-top:14px">
+          <div><label class="lbl">Quantity (1–20)</label><input id="qty" type="number" min="1" max="20" value="1" inputmode="numeric"></div>
+          <div><label class="lbl">Note (optional)</label><input id="note" maxlength="80" placeholder="Customer / order"></div>
+        </div>
+        <button id="genBtn" class="btn primary full" onclick="generateLicenses()"><span class="spin"></span>Generate License</button>
+        <div id="result" class="result"></div>
+      </div>
+    </section>
+
+    <!-- DEVICE UNBAN -->
+    <section id="t-unban" style="display:none">
+      <div class="card">
+        <h3>Device Unban</h3>
+        <p class="desc">Existing ban hatane ki permission hai. Ban, ban edit, device delete aur APK publish staff ke liye band hain.</p>
+        <div class="tblw"><table>
+          <thead><tr><th>Device ID</th><th>Message</th><th>Action</th></tr></thead>
+          <tbody id="banRows"><tr><td colspan="3" class="empty">Loading…</td></tr></tbody>
+        </table></div>
+        <div class="toolbar"><button class="btn" onclick="loadData(true)"><svg><use href="#i-refresh"/></svg>Refresh</button></div>
+      </div>
+    </section>
+
+    <!-- DEVICES (read only) -->
+    <section id="t-dev" style="display:none">
+      <div class="card">
+        <h3>Registered Devices</h3>
+        <p class="desc">Read-only overview. Staff device ko ban ya delete nahi kar sakta.</p>
+        <div class="tblw"><table>
+          <thead><tr><th>Device</th><th>Status</th><th>License</th><th>Last Seen</th></tr></thead>
+          <tbody id="deviceRows"><tr><td colspan="4" class="empty">Loading…</td></tr></tbody>
+        </table></div>
+        <div class="toolbar"><button class="btn" onclick="loadData(true)"><svg><use href="#i-refresh"/></svg>Refresh</button></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script>
+/* ---------- Firebase loader: Google CDN fail ho to fallback CDN ---------- */
+const FB_LIBS = ["app", "auth", "firestore"];
+const FB_SRC = [
+  n => "https://www.gstatic.com/firebasejs/10.12.2/firebase-" + n + "-compat.js",
+  n => "https://cdn.jsdelivr.net/npm/firebase@10.12.2/firebase-" + n + "-compat.js",
+  n => "https://cdnjs.cloudflare.com/ajax/libs/firebase/10.12.2/firebase-" + n + "-compat.js"
+];
+function loadScript(u){ return new Promise((ok, no) => { const s = document.createElement('script'); s.src = u; s.onload = ok; s.onerror = () => no(new Error(u)); document.head.appendChild(s); }); }
+async function loadFirebase(){
+  for (const mk of FB_SRC){
+    try { for (const n of FB_LIBS) await loadScript(mk(n)); } catch (e) {}
+    if (window.firebase && firebase.auth && firebase.firestore) return true;
+  }
+  return false;
+}
+
+/* ---------- config & constants (same project as admin) ---------- */
+const firebaseConfig = {apiKey:"AIzaSyCDdGM2GGTjP115eyWHGeM8ce8SNVo2m8I",authDomain:"mahiai-4ceac.firebaseapp.com",projectId:"mahiai-4ceac",storageBucket:"mahiai-4ceac.firebasestorage.app",messagingSenderId:"326293012145"};
+const ADMIN_EMAIL = "gopalroy05240@gmail.com";
+const ONLINE_MS = 90000;
+const DAY = 86400000;
+const PLANS = {d1:["1 Day",DAY],d3:["3 Days",3*DAY],d7:["7 Days",7*DAY],m1:["1 Month",30*DAY],m2:["2 Months",60*DAY],m3:["3 Months",90*DAY],m6:["6 Months",180*DAY],m12:["12 Months",365*DAY],forever:["Permanent",0]};
+
+let auth = null, db = null, staffUser = null, selected = "m1", lastKeys = [];
+let guardTimer = null, pollTimer = null, devices = [], bans = [];
+
+const $ = id => document.getElementById(id);
+function esc(s){ return String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])); }
+function fmtTime(v){ return v ? new Date(v).toLocaleString("en-IN") : "—"; }
+function toast(m){ const t = $("toast"); t.textContent = m; t.classList.add("show"); clearTimeout(window._tt); window._tt = setTimeout(() => t.classList.remove("show"), 3000); }
+function showAlert(title, msg){ const a = $("alertBox"); a.innerHTML = "<b>" + esc(title) + "</b>" + esc(msg); a.classList.add("show"); }
+function clearAlert(){ $("alertBox").classList.remove("show"); }
+function setLoading(btn, on){ btn.disabled = on; btn.classList.toggle("loading", on); }
+function showLoginErr(m){ $("loginErr").textContent = m || ""; }
+function togglePw(){ const p = $("pw"); p.type = p.type === "password" ? "text" : "password"; }
+
+function errText(e){
+  const c = (e && e.code) || "";
+  if (c === "permission-denied") return "Permission denied. Firebase Console → Firestore → Rules mein FIRESTORE_RULES.txt publish karein, aur check karein ki staff profile active hai.";
+  if (c === "unavailable") return "Firestore abhi reach nahi ho raha. Internet check karke REFRESH dabayein.";
+  return (e && e.message) || c || "Unknown error";
+}
+function friendlyAuth(e){
+  const c = (e && e.code) || "";
+  if (["auth/invalid-credential","auth/wrong-password","auth/user-not-found","auth/invalid-login-credentials"].includes(c)) return "Email ya password galat hai.";
+  if (c === "auth/too-many-requests") return "Bahut zyada try ho gaye. Thodi der baad koshish karein.";
+  if (c === "auth/network-request-failed") return "Internet connection check karein.";
+  if (c === "auth/user-disabled") return "Ye account disable hai. Main Admin se sampark karein.";
+  return (e && e.message) || "Login fail ho gaya.";
+}
+
+/* ---------- init ---------- */
+(async function start(){
+  drawPlans();
+  const ok = await loadFirebase();
+  if (!ok){ showLoginErr("Firebase load nahi hua. Internet check karke page refresh karein."); return; }
+  firebase.initializeApp(firebaseConfig);
+  auth = firebase.auth();
+  db = firebase.firestore();
+  auth.onAuthStateChanged(onAuth);
+  const b = $("loginBtn"); b.disabled = false; $("loginTxt").textContent = "Authenticate";
+})();
+
+/* ---------- login / session ---------- */
+async function doLogin(){
+  showLoginErr("");
+  if (!auth){ showLoginErr("Firebase abhi load ho raha hai, 2 second baad try karein."); return; }
+  const email = $("em").value.trim().toLowerCase(), pw = $("pw").value;
+  if (!email || !pw){ showLoginErr("Email aur password dono likhein."); return; }
+  const b = $("loginBtn"); setLoading(b, true); $("loginTxt").textContent = "Authenticating…";
+  try { await auth.signInWithEmailAndPassword(email, pw); }
+  catch (e){ showLoginErr(friendlyAuth(e)); }
+  finally { setLoading(b, false); $("loginTxt").textContent = "Authenticate"; }
+}
+function logout(){ if (auth) auth.signOut(); }
+
+function showApp(on){
+  $("login").style.display = on ? "none" : "flex";
+  $("app").style.display = on ? "block" : "none";
+  if (!on){ staffUser = null; devices = []; bans = []; }
+}
+
+async function onAuth(user){
+  clearInterval(guardTimer); clearInterval(pollTimer);
+  if (!user){ showApp(false); return; }
+  if ((user.email || "").toLowerCase() === ADMIN_EMAIL){
+    await auth.signOut(); showLoginErr("Ye Main Admin account hai. Admin ke liye admin.html kholein."); return;
+  }
+  try{
+    const snap = await db.collection("staff").doc(user.uid).get();
+    if (!snap.exists || snap.data().active !== true){
+      await auth.signOut(); showLoginErr("Staff account blocked ya invalid hai. Main Admin se sampark karein."); return;
+    }
+    staffUser = user;
+    $("meMail").textContent = user.email || "";
+    showLoginErr("");
+    showApp(true);
+    await loadData();
+    guardTimer = setInterval(checkStaff, 15000);
+    pollTimer = setInterval(() => loadData(false), 20000);
+  }catch(e){
+    await auth.signOut();
+    showLoginErr("Staff verification fail: " + errText(e));
+  }
+}
+async function checkStaff(){
+  if (!staffUser) return;
+  try{
+    const s = await db.collection("staff").doc(staffUser.uid).get();
+    if (!s.exists || s.data().active !== true){
+      clearInterval(guardTimer); await auth.signOut();
+      showLoginErr("Main Admin ne aapka Staff access block kar diya hai.");
+    }
+  }catch(e){ /* network issue: next check par retry */ }
+}
+
+/* ---------- tabs & plans ---------- */
+function showTab(t){
+  ["gen","unban","dev"].forEach(x => { $("t-" + x).style.display = x === t ? "block" : "none"; });
+  document.querySelectorAll(".tab").forEach(b => b.classList.toggle("on", b.dataset.t === t));
+}
+function drawPlans(){
+  $("plans").innerHTML = Object.entries(PLANS).map(([k, v]) =>
+    `<button type="button" class="chip ${k === selected ? "on" : ""}" data-k="${k}">${esc(v[0])}</button>`).join("");
+}
+$("plans").addEventListener("click", e => {
+  const b = e.target.closest(".chip"); if (!b) return;
+  selected = b.dataset.k; drawPlans();
+});
+
+/* ---------- data load: har collection alag handle hota hai ---------- */
+async function loadData(manual){
+  if (!staffUser) return;
+  const [dv, bn, lc] = await Promise.allSettled([
+    db.collection("devices").limit(500).get(),
+    db.collection("bans").get(),
+    db.collection("licenses").limit(500).get()
+  ]);
+  const problems = [];
+
+  if (dv.status === "fulfilled"){
+    devices = dv.value.docs.map(d => ({id: d.id, ...d.data()}));
+    renderDevices();
+  } else {
+    devices = null;
+    problems.push("Devices: " + errText(dv.reason));
+    $("totalDevices").textContent = "–"; $("onlineDevices").textContent = "–";
+    $("deviceRows").innerHTML = `<tr><td colspan="4" class="empty err">ERROR: ${esc(errText(dv.reason))}</td></tr>`;
+  }
+
+  if (bn.status === "fulfilled"){
+    bans = bn.value.docs.map(d => ({id: d.id, ...d.data()}));
+    renderBans();
+  } else {
+    bans = null;
+    problems.push("Bans: " + errText(bn.reason));
+    $("totalBans").textContent = "–";
+    $("banRows").innerHTML = `<tr><td colspan="3" class="empty err">ERROR: ${esc(errText(bn.reason))}</td></tr>`;
+  }
+
+  if (lc.status === "fulfilled"){
+    $("totalLicenses").textContent = lc.value.size;
+  } else {
+    problems.push("Licenses: " + errText(lc.reason));
+    $("totalLicenses").textContent = "–";
+  }
+
+  if (problems.length) showAlert("Kuch data load nahi hua", problems.join("  |  "));
+  else clearAlert();
+  if (manual) toast("Data refresh ho gaya");
+}
+
+function renderDevices(){
+  const now = Date.now();
+  const isOnline = d => d.talking === true && d.lastSeen && (now - d.lastSeen) < ONLINE_MS;
+  $("totalDevices").textContent = devices.length;
+  $("onlineDevices").textContent = devices.filter(isOnline).length;
+  if (!devices.length){
+    $("deviceRows").innerHTML = `<tr><td colspan="4" class="empty">Abhi koi device nahi hai</td></tr>`;
+    return;
+  }
+  const sorted = [...devices].sort((a, b) => (b.lastSeen || 0) - (a.lastSeen || 0));
+  $("deviceRows").innerHTML = sorted.map(d => {
+    const on = isOnline(d);
+    return `<tr>
+      <td><span class="mono">${esc(d.model || d.id)}</span><span class="sub">${esc(d.id)}</span></td>
+      <td><span class="pill ${on ? "p-ok" : "p-off"}"><i class="dotc"></i>${on ? "ONLINE" : "OFFLINE"}</span></td>
+      <td>${d.licenseKey ? `<span class="mono">${esc(d.licenseKey)}</span>` : "Free"}</td>
+      <td>${esc(fmtTime(d.lastSeen))}</td>
+    </tr>`;
+  }).join("");
+}
+
+function renderBans(){
+  $("totalBans").textContent = bans.length;
+  if (!bans.length){
+    $("banRows").innerHTML = `<tr><td colspan="3" class="empty">Koi device banned nahi hai</td></tr>`;
+    return;
+  }
+  $("banRows").innerHTML = bans.map(b => `<tr>
+    <td><span class="mono">${esc(b.id)}</span><span class="sub">${esc(fmtTime(b.at))}</span></td>
+    <td>${esc(b.message || "—")}</td>
+    <td><button class="btn sm ok" data-id="${esc(b.id)}" onclick="unbanDevice(this.dataset.id)"><svg><use href="#i-ban"/></svg>Unban</button></td>
+  </tr>`).join("");
+}
+
+/* ---------- actions ---------- */
+function randomKey(){
+  const chars = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  const a = new Uint32Array(12); crypto.getRandomValues(a);
+  let s = "";
+  for (let i = 0; i < 12; i++){ if (i && i % 4 === 0) s += "-"; s += chars[a[i] % chars.length]; }
+  return "MAHI-" + s;
+}
+
+async function generateLicenses(){
+  clearAlert();
+  const btn = $("genBtn"); if (btn.disabled) return;
+  const qty = Math.min(20, Math.max(1, parseInt($("qty").value, 10) || 1));
+  const [label, ms] = PLANS[selected];
+  const note = $("note").value.trim().slice(0, 80);
+  setLoading(btn, true);
+  try{
+    const keys = new Set();
+    while (keys.size < qty) keys.add(randomKey());
+    const now = Date.now(), batch = db.batch();
+    let i = 0;
+    for (const key of keys){
+      batch.set(db.collection("licenses").doc(key), {
+        status: "active", duration: selected, durationLabel: label, durationMs: ms,
+        expiryMode: "activation", expiresAt: 0, note, createdAt: now + i++,
+        activatedBy: "", activatedAt: 0, createdBy: staffUser.email
+      });
+    }
+    await batch.commit();
+    lastKeys = [...keys];
+    renderResult(lastKeys);
+    $("note").value = "";
+    toast(lastKeys.length + " license generate ho gaye");
+    loadData(false);
+  }catch(e){
+    showAlert("License generate fail", errText(e));
+  }finally{
+    setLoading(btn, false);
+  }
+}
+
+function renderResult(keys){
+  const box = $("result");
+  box.innerHTML = `<div class="head"><span>GENERATED — copy karke customer ko dein</span>
+      <button class="btn sm" onclick="copyText(lastKeys.join('\\n'))"><svg><use href="#i-copy"/></svg>Copy all</button></div>` +
+    keys.map(k => `<div class="kline"><code>${esc(k)}</code>
+      <button class="btn sm" onclick="copyText('${esc(k)}')"><svg><use href="#i-copy"/></svg></button></div>`).join("");
+  box.classList.add("show");
+}
+
+async function copyText(text){
+  try{ await navigator.clipboard.writeText(text); }
+  catch(e){
+    const ta = document.createElement("textarea"); ta.value = text; document.body.appendChild(ta); ta.select();
+    try{ document.execCommand("copy"); }catch(_){}
+    ta.remove();
+  }
+  toast("Copy ho gaya");
+}
+
+async function unbanDevice(id){
+  if (!id || !confirm("Device " + id + " ka ban hatana hai?")) return;
+  try{
+    await db.collection("bans").doc(id).delete();
+    toast("Device unban ho gaya");
+    loadData(false);
+  }catch(e){
+    showAlert("Unban fail", errText(e));
+  }
+}
+</script>
+</body>
+</html>
